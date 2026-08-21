@@ -1,0 +1,33 @@
+reporting all LAS header entries:
+  file signature:             'LASF'
+  file source ID:             0
+  global_encoding:            17
+  project ID GUID data 1-4:   00000000-0000-0000-0000-000000000000
+  version major.minor:        1.4
+  system identifier:          AOGL1
+  generating software:        GeoCue LAS Updater 20.1.22.0
+  file creation day/year:     123/2026
+  header size:                375
+  offset to point data:       2271
+  number var. length records: 4
+  point data format:          6
+  point data record length:   30
+  number of point records:    0
+  number of points by return: 0 0 0 0 0
+  scale factor x y z:         0.01 0.01 0.01
+  offset x y z:               -0 -0 -0
+  min x y z:                  307500.15 3321000.40 -126.36
+  max x y z:                  309000.16 3322500.41 2017.89
+  extended number of point records: 26868536
+  extended number of points by return: 22450810 2672410 1299809 383450 57801 4121 135 0 0 0 0 0 0 0 0
+variable length header record 1 of 4:
+  reserved             0
+  user ID              'LASF_Projection'
+  record ID            2112
+  length after header  1400
+  description          'WKT'
+variable length header record 4 of 4:
+  reserved             0
+  user ID              'LASF_Spec'
+  record ID            0
+  description          'Classification Lookup'

@@ -1,0 +1,90 @@
+lasinfo (250917) report for 'D:\Sample\307500_3321000.las'
+reporting all LAS header entries:
+  file signature:             'LASF'
+  file source ID:             0
+  global_encoding:            17
+  project ID GUID data 1-4:   A0DB6337-3BF2-4F1F-A52D-32B7F089E18B
+  version major.minor:        1.4
+  system identifier:          'AOGL1'
+  generating software:        'GeoCue LAS Updater 20.1.22.0 20.'
+  file creation day/year:     103/2026
+  header size:                375
+  offset to point data:       7705
+  number var. length records: 4
+  point data format:          6
+  point data record length:   30
+  number of point records:    0
+  number of points by return: 0 0 0 0 0
+  scale factor x y z:         0.01 0.01 0.01
+  offset x y z:               -0 -0 -0
+  min x y z:                  307500.15 3321000.40 -126.36
+  max x y z:                  309000.16 3322500.41 2017.89
+  start of waveform data packet record: 0
+  start of first extended variable length record: 0
+  number of extended_variable length records: 0
+  extended number of point records: 26868536
+  extended number of points by return: 22450810 2672410 1299809 383450 57801 4121 135 0 0 0 0 0 0 0 0
+variable length header record 1 of 4:
+  reserved             0
+  user ID              'LASF_Projection'
+  record ID            2112
+  length after header  950
+  description          'OGC WKT Coordinate System'
+    WKT OGC COORDINATE SYSTEM:
+    COMPD_CS["NAD83(2011) / UTM zone 15N + NAVD88 height - Geoid18 (Meters)",PROJCS["NAD83(2011) / UTM zone 15N",GEOGCS["NAD83(2011)",DATUM["D_NAD_1983_2011",SPHEROID["GRS 1980",6378137,298.257222101,AUTHORITY["EPSG","7019"]],AUTHORITY["EPSG","1116"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","6318"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-93],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","6344"]],VERT_CS["NAVD88 height - Geoid18 (Meters)",VERT_DATUM["North American Vertical Datum 1988",2005,AUTHORITY["EPSG","5103"]],HEIGHT_MODEL["US Geoid Model 2018"],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Gravity-related height",UP],AUTHORITY["EPSG","5703"]]]
+variable length header record 2 of 4:
+  reserved             0
+  user ID              'NIIRS10'
+  record ID            4
+  length after header  10
+  description          'NIIRS10 Timestamp'
+variable length header record 3 of 4:
+  reserved             0
+  user ID              'NIIRS10'
+  record ID            1
+  length after header  26
+  description          'NIIRS10 Tile Index'
+variable length header record 4 of 4:
+  reserved             0
+  user ID              'LASF_Spec'
+  record ID            0
+  length after header  4096
+  description          'Classification Lookup'
+    0     1 Default    2 Ground    3 Low vegetation    4 Medium vegetati    5 High vegetation    6 Building    7 Low point    8 Model keypoints    9 Water    10 Bridge    11 Inactive    12 Overlap    13 Wall    14 Wall structure    15 Roof structure    16 Tree    17 Vegetation    18 Pole    19 Car    20 Potential wire    21 Wire    22 Tower    23     24     25     26     27     28     29     30 Long range    31 Temp 1    32 Temp 2    33     34     35     36     37     38     39     40     41     42     43     44     45     46     47     48     49     50     51     52     53     54     55     56     57     58     59     60     61     62     63     64     65     66     67     68     69     70     71     72     73     74     75     76     77     78     79     80     81     82     83     84     85     86     87     88     89     90     91     92     93     94     95     96     97     98     99     100     101     102     103     104     105     106     107     108     109     110     111     112     113     114     115     116     117     118     119     120     121     122     123     124     125     126     127     128     129     130     131     132     133     134     135     136     137     138     139     140     141     142     143     144     145     146     147     148     149     150     151     152     153     154     155     156     157     158     159     160     161     162     163     164     165     166     167     168     169     170     171     172     173     174     175     176     177     178     179     180     181     182     183     184     185     186     187     188     189     190     191     192     193     194     195     196     197     198     199     200     201     202     203     204     205     206     207     208     209     210     211     212     213     214     215     216     217     218     219     220     221     222     223     224     225     226     227     228     229     230     231     232     233     234     235     236     237     238     239     240     241     242     243     244     245     246     247     248     249     250     251     252     253     254     255 
+the header is followed by 2032 user-defined bytes
+reporting minimum and maximum for all LAS point record entries ...
+  X            30750015   30900016
+  Y           332100040  332250041
+  Z              -12636     201789
+  intensity          16      65520
+  return_number       1          7
+  number_of_returns   1          7
+  edge_of_flight_line 0          1
+  scan_direction_flag 0          1
+  classification      1         18
+  scan_angle    -23.526     21.882
+  user_data           0          3
+  point_source_ID    63         83
+  gps_time 453736033.498587 453907892.140663
+  extended_return_number          1      7
+  extended_number_of_returns      1      7
+  extended_classification         1     18
+  extended_scan_angle    -23.526     21.882
+  extended_scanner_channel        0      0
+number of first returns:        22450810
+number of intermediate returns: 1744017
+number of last returns:         22453284
+number of single returns:       19779575
+overview over extended number of returns of given pulse: 19779575 2746407 2748119 1301604 268008 23878 945 0 0 0 0 0 0 0 0
+histogram of classification of points:
+         2298758  unclassified (1)
+        19385777  ground (2)
+          409383  low vegetation (3)
+          800697  medium vegetation (4)
+         3947454  high vegetation (5)
+           25313  building (6)
+             604  noise (7)
+             550  Reserved for ASPRS Definition (18)
+ +-> flagged as withheld:  1154
+  +--->             604 of those are noise (7)
+  +--->             550 of those are Reserved for ASPRS Definition (18)

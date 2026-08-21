@@ -1,0 +1,310 @@
+# LiDAR QA Toolkit v1.7.1
+
+**First-return density and spacing + Local project output + Spatial Reference / EPSG Validation QA**
+
+This build retains the v1.5.x LAS/LAZ QA workflow and adds project-level first-return density and nominal spacing calculated from first returns and valid tile XY extents.
+
+## v1.7.0 advanced project QA
+
+This build adds project-level density compliance and anomaly detection, return-distribution QA, a consistency dashboard, and GIS-ready tile footprints.
+
+### Density compliance
+
+Density is based on **first returns divided by each tile's XY extent area**. Nominal spacing is `sqrt(1 / density)`.
+
+By default the toolkit reports density but does not assume a contract requirement. Configure a minimum in `Settings\DefaultQASettings.ps1`:
+
+```powershell
+MinimumFirstReturnDensity = 8.0
+```
+
+or override it for one run:
+
+```powershell
+.\Run-LiDARQA.ps1 -MinimumFirstReturnDensity 8
+```
+
+The value is interpreted in the LAS horizontal CRS units (for example points per metre^2 or points per US survey foot^2). Tiles below the configured minimum are critical by default.
+
+Median-based outlier detection is enabled by default. A tile is flagged low when its density is below 75% of the project median and high when it exceeds 150%, once at least five valid-density tiles are available. These factors are configurable.
+
+### New outputs
+
+- `Density_QA.csv` - per-tile first-return density, spacing, compliance, and outlier status.
+- `Return_Distribution_QA.csv` - project totals and percentages for returns 1, 2, 3, 4, and 5+.
+- `Project_Consistency_QA.csv` - one-row-per-check consistency matrix.
+- `Tile_Footprints.csv` - bounding boxes plus WKT polygons and QA attributes.
+- `Tile_Footprints.geojson` - GIS-ready tile polygons with QA, density, and EPSG attributes. Coordinates remain in the source LAS CRS and are not reprojected.
+- The HTML and text reports include a project dashboard, density statistics, outlier counts, return distribution, pass rate, and consistency results.
+
+
+## What the toolkit does
+
+- Runs or reuses `lasinfo` text reports.
+- Parses LAS 1.4 extended point counts correctly.
+- Parses classification histograms, return counts, point flags, GPS time, point spacing, and length-after-header values.
+- Calculates per-tile and project first-return density and nominal first-return spacing.
+- Runs keyword-search QA rules from `Settings\keywords.txt`.
+- Parses WKT for horizontal, vertical, geographic, and compound CRS information.
+- Writes tile, class, flag, keyword, SRS, summary, failure, TXT, and HTML reports.
+- Detects `lasinfo64.exe` without requiring Windows environment variables.
+- Supports adjustable parallel processing with `-MaxParallel`, `-Cores`, `-Jobs`, or `-Threads`.
+- Uses PowerShell 7 `ForEach-Object -Parallel` when available and PowerShell 5.1 `Start-Job` otherwise.
+
+## v1.7.0 output behavior
+
+The toolkit reads LAS/LAZ files from the selected input folder but writes all generated files locally under:
+
+```text
+C:\LiDAR-QA-Output\<ProjectName>\QA_Output
+```
+
+For example, this input:
+
+```text
+Q:\11196_01_Sabine\lidar\classified_las
+```
+
+produces:
+
+```text
+C:\LiDAR-QA-Output\11196_01_Sabine\QA_Output
+├── LASInfo_Reports
+│   ├── Report_Manifest.csv
+│   └── *.txt
+├── Tile_QA.csv
+├── Project_QA_Summary.csv
+├── QA_Failures.csv
+├── Classification_QA.csv
+├── Classification_Summary.csv
+├── Flag_QA.csv
+├── Flag_Summary.csv
+├── Keyword_Hits.csv
+├── LengthAfterHeader_QA.csv
+├── SRS_QA.csv
+├── LiDAR_QA_Report.txt
+└── LiDAR_QA_Report.html
+```
+
+The project name is selected from the input path. A project-code-style folder such as `11196_01_Sabine` is preferred; otherwise the first folder under the drive or network share is used.
+
+## Install and run
+
+```powershell
+cd C:\dev\LiDAR-QA-v1.7.0
+Get-ChildItem . -Recurse -File | Unblock-File
+.\Run-LiDARQA.ps1
+```
+
+You can also run non-interactively:
+
+```powershell
+.\Run-LiDARQA.ps1 `
+  -InputFolder "Q:\11196_01_Sabine\lidar\classified_las" `
+  -Recurse `
+  -MaxParallel 6
+```
+
+## Change the local output root
+
+The default is configured in `Settings\DefaultQASettings.ps1`:
+
+```powershell
+LocalOutputRoot = 'C:\LiDAR-QA-Output'
+```
+
+Override it for one run without editing the settings file:
+
+```powershell
+.\Run-LiDARQA.ps1 `
+  -InputFolder "Q:\11196_01_Sabine\lidar\classified_las" `
+  -OutputRoot "C:\QA" 
+```
+
+The result would be:
+
+```text
+C:\QA\11196_01_Sabine\QA_Output
+```
+
+## Parallel control
+
+```powershell
+.\Run-LiDARQA.ps1 -MaxParallel 6
+```
+
+Aliases also work:
+
+```powershell
+.\Run-LiDARQA.ps1 -Cores 8
+.\Run-LiDARQA.ps1 -Jobs 8
+.\Run-LiDARQA.ps1 -Threads 8
+```
+
+## Run without PATH or environment variables
+
+```powershell
+.\Run-LiDARQA.ps1 -LasToolsBinPath "C:\LAStools\bin"
+```
+
+The executable search order is:
+
+1. Explicit `-LasInfoPath`.
+2. `-LasToolsBinPath`.
+3. Portable `LAStools\bin` folder inside the toolkit.
+4. Windows `PATH`.
+5. Interactive path prompt when permitted.
+
+## Use existing lasinfo reports
+
+Reports generated by this version are normally located here:
+
+```text
+C:\LiDAR-QA-Output\<ProjectName>\QA_Output\LASInfo_Reports
+```
+
+Example:
+
+```powershell
+.\Run-LiDARQA.ps1 `
+  -InputFolder "Q:\11196_01_Sabine\lidar\classified_las" `
+  -UseExistingReports `
+  -ReportsFolder "C:\LiDAR-QA-Output\11196_01_Sabine\QA_Output\LASInfo_Reports"
+```
+
+When `-ReportsFolder` is omitted, the toolkit uses the project’s local `LASInfo_Reports` folder automatically.
+
+## EPSG and WKT validation
+
+SRS parsing is local and does not require internet access. Important `SRS_QA.csv` fields include:
+
+```text
+SRSSeverity
+SRSIssues
+WKTExtractStatus
+AllEPSGCodes
+CompoundCRSName
+HorizontalEPSG
+HorizontalCRSName
+HorizontalUnit
+ProjectionMethod
+GeographicEPSG
+GeographicCRSName
+VerticalEPSG
+VerticalCRSName
+VerticalUnit
+EpsgIoCheckEnabled
+EpsgIoHorizontalLookupStatus
+EpsgIoVerticalLookupStatus
+```
+
+To optionally validate parsed codes against EPSG.io:
+
+```powershell
+.\Run-LiDARQA.ps1 -CheckEpsgIo
+```
+
+Offline or blocked EPSG.io requests are recorded as `UNAVAILABLE`. They are not treated as SRS failures by default.
+
+To enforce expected codes, edit `Settings\DefaultQASettings.ps1`:
+
+```powershell
+ExpectedHorizontalEPSG = '6344'
+ExpectedVerticalEPSG   = '5703'
+```
+
+A mismatch is marked critical.
+
+## Tests
+
+Run the complete test set:
+
+```powershell
+.\Tests\Run-All-Tests.ps1
+```
+
+The test set includes:
+
+- PowerShell parser-based syntax validation for every `.ps1` and `.psm1` file.
+- Project-name and safe-output-path assertions.
+- LAS 1.4 extended point-count assertions.
+- Classification histogram and withheld-flag assertions.
+- Horizontal EPSG `6344` and vertical EPSG `5703` assertions.
+- First-return count, density, spacing, area, and fallback-parser assertions.
+- LAStools executable-detection diagnostics.
+
+`Test-LasInfoDetection.ps1` does not fail when LAStools is absent; it reports how to configure the path.
+
+## Version history
+
+```text
+v1.4.3  Stable LAStools auto-detect + parallel HTML QA
+v1.5.1  Spatial Reference / EPSG Validation QA
+v1.5.2  Restored lasinfo discovery functions + live progress
+v1.5.3  Single-pass parser + failed-report cleanup
+v1.5.4  PowerShell 7 parallel engine + non-interactive safety
+v1.5.5  Local project output + PS7 fix + assertion-based tests
+v1.7.0  First-return density + nominal first-return spacing summary
+```
+
+## v1.7.0 changes
+
+- Added per-tile `TileWidth`, `TileHeight`, and `TileArea` values based on LASInfo XY extents.
+- Added per-tile `FirstReturnDensity` and `FirstReturnSpacing` values.
+- Added project-level first-return count, area-weighted density, and nominal spacing to `Project_QA_Summary.csv`, TXT, HTML, and console output.
+- Uses the first points-by-return bucket as a fallback when older reports do not contain `number of first returns`.
+- Reports horizontal units parsed from WKT; when unavailable, values are labeled as map units.
+- Added density, spacing, area, and first-return fallback assertions.
+- Version strings updated to `1.6.1`.
+
+## Optional Voronoi first-return analysis (v1.7.0)
+
+v1.7.0 adds an optional 2-D Voronoi analysis of first-return XY locations. It is intended as a local spacing/density diagnostic that complements the existing tile-area density calculation rather than replacing it.
+
+Enable it in `Settings\DefaultQASettings.ps1`:
+
+```powershell
+EnableVoronoiDensity    = $true
+PythonExe               = 'python'
+VoronoiMaxPointsPerTile = 50000
+VoronoiRandomSeed       = 173
+```
+
+The analysis uses LAStools `las2txt64.exe` to extract first-return XY coordinates and optionally uses `-keep_random_fraction` when a tile exceeds the configured sample limit. The resulting sample is processed by the bundled Python helper using `numpy`, `scipy`, and `shapely`.
+
+For each tile the report includes:
+
+- Voronoi cell count
+- Interior cell count
+- Unique XY count and duplicate XY count
+- Sample fraction
+- Local density mean, median, P05 and P95
+- Local spacing mean, median, P05 and P95
+- Interior cell area statistics
+- Calculation status/message
+
+Boundary cells are excluded from local statistics because their Voronoi areas are truncated by the tile extent. The helper clips all cells to the tile bounding box for coverage accounting.
+
+The output is written to:
+
+```text
+QA_Output\Voronoi\
+```
+
+and summarized in `Voronoi_QA.csv`, `Project_QA_Summary.csv`, the text report, and the HTML report.
+
+Voronoi analysis is disabled by default because exact Voronoi construction can be substantially more computationally expensive than the existing N/A density calculation. For large airborne LiDAR tiles, the sample limit is the primary performance control.
+
+To install the optional Python dependencies into the active Python environment:
+
+```powershell
+python -m pip install -r Scripts\requirements-voronoi.txt
+```
+
+## v1.7.0 - LAS specification validation
+
+Optional LAStools lasvalidate64/lasvalidate integration provides an independent LAS specification validation layer. Raw reports and LASValidate_QA.csv are stored under LASValidate_Reports. Enable with EnableLasValidate = $true and configure LasValidatePath when needed.
+
+## v1.7.1 - LASValidate execution hotfix
+
+The LASValidate module is now actually invoked by the main launcher when EnableLasValidate is true. The launcher also accepts -LasValidatePath and reports the CSV/raw validation output locations.
